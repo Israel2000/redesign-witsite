@@ -59,6 +59,7 @@ const timeSlots = [
 
 export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [status, setStatus] = useState<{ type: "success" | "error"; text: string } | null>(null)
 
   const contactForm = useForm<z.infer<typeof contactFormSchema>>({
     resolver: zodResolver(contactFormSchema),
@@ -80,6 +81,7 @@ export default function ContactPage() {
 
   async function onContactSubmit(values: z.infer<typeof contactFormSchema>) {
     setIsSubmitting(true);
+    setStatus(null);
     try {
       const response = await fetch('/api/send', {
         method: 'POST',
@@ -96,14 +98,17 @@ export default function ContactPage() {
 
       const data = await response.json();
 
-      if (data.success) {
+      if (response.ok && data.success) {
+        setStatus({ type: "success", text: "Message sent successfully! I'll get back to you as soon as possible." });
         toast.success("Message sent successfully!");
         contactForm.reset();
       } else {
-        throw new Error('Failed to send message');
+        throw new Error(data.error || 'Failed to send message');
       }
     } catch (error) {
-      toast.error("Failed to send message. Please try again.");
+      const message = error instanceof Error ? error.message : "Failed to send message. Please try again.";
+      setStatus({ type: "error", text: message });
+      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -111,6 +116,7 @@ export default function ContactPage() {
 
   async function onAppointmentSubmit(values: z.infer<typeof appointmentFormSchema>) {
     setIsSubmitting(true)
+    setStatus(null)
     try {
       const formattedDate = format(values.date, "MMMM d, yyyy")
       const response = await fetch('/api/send', {
@@ -126,14 +132,19 @@ export default function ContactPage() {
         }),
       })
 
-      if (response.ok) {
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        setStatus({ type: "success", text: "Appointment request sent successfully!" })
         toast.success("Appointment request sent successfully!")
         appointmentForm.reset()
       } else {
-        throw new Error("Failed to send appointment request")
+        throw new Error(data.error || "Failed to send appointment request")
       }
     } catch (error) {
-      toast.error("Failed to send appointment request. Please try again.")
+      const message = error instanceof Error ? error.message : "Failed to send appointment request. Please try again."
+      setStatus({ type: "error", text: message })
+      toast.error(message)
     } finally {
       setIsSubmitting(false)
     }
@@ -218,6 +229,11 @@ export default function ContactPage() {
                     <Button type="submit" className="w-full h-12 bg-gradient-to-r from-blue-600 to-teal-600 hover:from-blue-700 hover:to-teal-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]" disabled={isSubmitting}>
                       {isSubmitting ? "Sending..." : "Send Message"}
                     </Button>
+                    {status && (
+                      <p role="status" className={status.type === "success" ? "rounded-lg bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 px-4 py-3 text-sm font-medium" : "rounded-lg bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 text-sm font-medium"}>
+                        {status.text}
+                      </p>
+                    )}
                   </form>
                 </Form>
               </CardContent>
@@ -240,6 +256,7 @@ export default function ContactPage() {
                   <form
                     onSubmit={appointmentForm.handleSubmit(async (values) => {
                       setIsSubmitting(true);
+                      setStatus(null);
                       try {
                         const response = await fetch('/api/send', {
                           method: 'POST',
@@ -256,14 +273,17 @@ export default function ContactPage() {
 
                         const data = await response.json();
 
-                        if (data.success) {
+                        if (response.ok && data.success) {
+                          setStatus({ type: "success", text: "Appointment request sent successfully!" });
                           toast.success("Appointment request sent successfully!");
                           appointmentForm.reset();
                         } else {
-                          throw new Error('Failed to send appointment request');
+                          throw new Error(data.error || 'Failed to send appointment request');
                         }
                       } catch (error) {
-                        toast.error("Failed to send appointment request. Please try again.");
+                        const message = error instanceof Error ? error.message : "Failed to send appointment request. Please try again.";
+                        setStatus({ type: "error", text: message });
+                        toast.error(message);
                       } finally {
                         setIsSubmitting(false);
                       }
@@ -350,6 +370,11 @@ export default function ContactPage() {
                     <Button type="submit" className="w-full h-12 bg-gradient-to-r from-blue-600 to-teal-600 hover:from-blue-700 hover:to-teal-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]" disabled={isSubmitting}>
                       {isSubmitting ? "Booking..." : "Book Appointment"}
                     </Button>
+                    {status && (
+                      <p role="status" className={status.type === "success" ? "rounded-lg bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 px-4 py-3 text-sm font-medium" : "rounded-lg bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 text-sm font-medium"}>
+                        {status.text}
+                      </p>
+                    )}
                   </form>
                 </Form>
                 </CardContent>
