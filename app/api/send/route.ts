@@ -4,12 +4,15 @@ import { Resend } from 'resend';
 // NOTE: Two setup steps are required for this to deliver mail, see RESEND_SETUP.md:
 // 1) RESEND_API_KEY must be set in Vercel > Environment Variables (Production)
 //    and the site redeployed. Without it Resend throws "Missing API key".
+//    (Done Nov 26, 2026 — the key now reaches the deployment.)
 // 2) The default sender onboarding@resend.dev can ONLY deliver to the
-//    Resend account owner's inbox. To deliver to team.webinnovativetech@gmail.com
-//    you must verify webinnovativetechnology.com in Resend > Domains and set
+//    Resend account owner's inbox (ibelete2000@gmail.com). To deliver to
+//    team.webinnovativetech@gmail.com you must verify
+//    webinnovativetechnology.com in Resend > Domains and set
 //    RESEND_FROM_EMAIL to an address on that verified domain
-//    (e.g. contact@webinnovativetechnology.com). Until then, set
-//    CONTACT_TO_EMAIL to the Resend account owner's email to prove it works.
+//    (e.g. contact@webinnovativetechnology.com). Until then, messages go
+//    to the Resend account owner's email (TEMPORARY — switch back by
+//    setting CONTACT_TO_EMAIL in Vercel after the domain is verified).
 
 function escapeHtml(value: string) {
   return value
@@ -46,7 +49,7 @@ export async function POST(request: Request) {
 
     const resend = new Resend(apiKey);
 
-    const to = process.env.CONTACT_TO_EMAIL || 'team.webinnovativetech@gmail.com';
+    const to = process.env.CONTACT_TO_EMAIL || 'ibelete2000@gmail.com';
     const from = process.env.RESEND_FROM_EMAIL || 'Web Innovative Tech <onboarding@resend.dev>';
 
     const safeName = escapeHtml(name.trim());
